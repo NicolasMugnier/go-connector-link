@@ -5,7 +5,10 @@
   env.GREET = "devenv";
 
   # https://devenv.sh/packages/
-  packages = [ pkgs.git ];
+  packages = [ 
+    pkgs.git
+    pkgs.mosquitto
+  ];
 
   # https://devenv.sh/languages/
   languages.go.enable = true;
