@@ -28,8 +28,8 @@ type point struct {
 }
 
 type dayConsumption struct {
-	Date string
-	Kwh float64
+	Date string `json:"date"`
+	Kwh float64 `json:"kwh"`
 }
 
 func Parse(data []byte) ([]dayConsumption, error) {
@@ -56,12 +56,11 @@ func Parse(data []byte) ([]dayConsumption, error) {
 	return result, nil
 }
 
-func Publish() {
+func Publish(payload interface{}) {
 
 	mqttHost := os.Getenv("MQTT_HOST");
 	clientId := os.Getenv("MQTT_LINKY_CLIENT_ID");
 	topic := os.Getenv("MQTT_LINKY_TOPIC");
-	message := "Hello World"
 
 	opts := mqtt.NewClientOptions().AddBroker(mqttHost).SetClientID(clientId)
 	client := mqtt.NewClient(opts)
@@ -72,7 +71,7 @@ func Publish() {
 
 	defer client.Disconnect(250)
 
-	token := client.Publish(topic, 1, false, message)
+	token := client.Publish(topic, 1, false, payload)
 	token.Wait()
 	if token.Error() != nil {
 		panic(token.Error())
@@ -94,5 +93,10 @@ func main() {
 		fmt.Printf("%s %.3f Kwh\n", r.Date, r.Kwh)
 	}
 
-	Publish()
+	payload, err := json.Marshal(result)
+	if err != nil {
+		panic(err)
+	}
+
+	Publish(payload)
 }
