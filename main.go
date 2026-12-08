@@ -4,6 +4,7 @@ import "fmt"
 import "encoding/json"
 import "os"
 import "strconv"
+import mqtt "github.com/eclipse/paho.mqtt.golang"
 
 type consoResponse struct {
 	Periode periode `json:"periode"`
@@ -55,6 +56,29 @@ func Parse(data []byte) ([]dayConsumption, error) {
 	return result, nil
 }
 
+func Publish() {
+
+	mqttHost := os.Getenv("MQTT_HOST");
+	clientId := os.Getenv("MQTT_LINKY_CLIENT_ID");
+	topic := os.Getenv("MQTT_LINKY_TOPIC");
+	message := "Hello World"
+
+	opts := mqtt.NewClientOptions().AddBroker(mqttHost).SetClientID(clientId)
+	client := mqtt.NewClient(opts)
+	
+	if token := client.Connect(); token.Wait() && token.Error() != nil {
+		panic(token.Error())
+	}
+
+	defer client.Disconnect(250)
+
+	token := client.Publish(topic, 1, false, message)
+	token.Wait()
+	if token.Error() != nil {
+		panic(token.Error())
+	}
+}
+
 func main() {
 	data, err := os.ReadFile("samples/consommation_quotidienne.json")
 	if err != nil {
@@ -69,4 +93,6 @@ func main() {
 	for _, r := range result {
 		fmt.Printf("%s %.3f Kwh\n", r.Date, r.Kwh)
 	}
+
+	Publish()
 }
